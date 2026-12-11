@@ -1,0 +1,290 @@
+{
+ "documents": {},
+ "components": [
+  {
+   "name": "Web App",
+   "type": "component",
+   "description": "Customer-facing web client.",
+   "doc": "shopflow-architecture.md",
+   "find": "Customers use the Web App and the Mobile App"
+  },
+  {
+   "name": "Mobile App",
+   "type": "component",
+   "description": "Customer-facing mobile client.",
+   "doc": "shopflow-architecture.md",
+   "find": "Customers use the Web App and the Mobile App"
+  },
+  {
+   "name": "API Gateway",
+   "type": "api",
+   "description": "Single entry point for all client traffic.",
+   "doc": "shopflow-architecture.md",
+   "find": "Single entry point for all client traffic"
+  },
+  {
+   "name": "Auth Service",
+   "type": "service",
+   "description": "Validates login tokens and user permissions.",
+   "doc": "shopflow-architecture.md",
+   "find": "Validates login tokens and user permissions"
+  },
+  {
+   "name": "Order Service",
+   "type": "service",
+   "description": "Creates and tracks customer orders and owns the order lifecycle.",
+   "doc": "shopflow-architecture.md",
+   "find": "Creates and tracks customer orders"
+  },
+  {
+   "name": "Inventory Service",
+   "type": "service",
+   "description": "Keeps stock counts and reserves items.",
+   "doc": "shopflow-architecture.md",
+   "find": "Keeps stock counts and reserves items"
+  },
+  {
+   "name": "Payment Service",
+   "type": "service",
+   "description": "Charges customers through Stripe and records payments.",
+   "doc": "shopflow-architecture.md",
+   "find": "Charges customers and records payments"
+  },
+  {
+   "name": "Notification Service",
+   "type": "service",
+   "description": "Sends email and SMS messages to customers.",
+   "doc": "shopflow-architecture.md",
+   "find": "Sends email and SMS messages to customers"
+  },
+  {
+   "name": "Orders Database",
+   "type": "database",
+   "description": "PostgreSQL database used by the Order Service; stores orders and order items.",
+   "doc": "shopflow-architecture.md",
+   "find": "The Orders Database is a PostgreSQL database used by the Order Service"
+  },
+  {
+   "name": "Payments Database",
+   "type": "database",
+   "description": "Separate PostgreSQL database for transactions and refunds; only the Payment Service may access it.",
+   "doc": "shopflow-architecture.md",
+   "find": "The Payments Database is a separate PostgreSQL database"
+  },
+  {
+   "name": "Inventory Database",
+   "type": "database",
+   "description": "PostgreSQL database holding stock counts; no other service reads it.",
+   "doc": "shopflow-architecture.md",
+   "find": "Inventory Database, a PostgreSQL database that no other service reads"
+  },
+  {
+   "name": "Redis",
+   "type": "database",
+   "description": "Holds idempotency keys and cached validated tokens.",
+   "doc": "shopflow-architecture.md",
+   "find": "Redis is used by the Payment Service for idempotency keys"
+  },
+  {
+   "name": "orders.events",
+   "type": "queue",
+   "description": "Kafka topic carrying order events such as OrderCreated.",
+   "doc": "shopflow-architecture.md",
+   "find": "Kafka topic named orders.events"
+  },
+  {
+   "name": "Stripe API",
+   "type": "external",
+   "description": "External card processor; holds all card data.",
+   "doc": "shopflow-architecture.md",
+   "find": "Stripe holds all card data"
+  },
+  {
+   "name": "Twilio",
+   "type": "external",
+   "description": "External provider used to send SMS messages.",
+   "doc": "shopflow-architecture.md",
+   "find": "called Twilio"
+  },
+  {
+   "name": "ShopDesk",
+   "type": "component",
+   "description": "Support tool used by customer care to start refunds and look up orders.",
+   "doc": "onboarding-notes.txt",
+   "find": "ShopDesk is the support tool"
+  }
+ ],
+ "relationships": [
+  {
+   "source": "Web App",
+   "target": "API Gateway",
+   "relationship": "calls",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Web App and the Mobile App send requests to the API Gateway only",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Mobile App",
+   "target": "API Gateway",
+   "relationship": "calls",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Web App and the Mobile App send requests to the API Gateway only",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "API Gateway",
+   "target": "Auth Service",
+   "relationship": "calls",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The API Gateway forwards every incoming request to the Auth Service for JWT validation",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "API Gateway",
+   "target": "Order Service",
+   "relationship": "calls",
+   "doc": "shopflow-architecture.md",
+   "evidence": "the API Gateway routes order requests to the Order Service over HTTPS",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Order Service",
+   "target": "Orders Database",
+   "relationship": "writes_to",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Order Service saves the new order in the Orders Database with the status PENDING",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Order Service",
+   "target": "Inventory Service",
+   "relationship": "calls",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Order Service calls the Inventory Service to reserve the items in the order",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Order Service",
+   "target": "Payment Service",
+   "relationship": "calls",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Order Service calls the Payment Service to charge the customer",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Order Service",
+   "target": "orders.events",
+   "relationship": "publishes_to",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Order Service publishes an OrderCreated event to the Kafka topic orders.events",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Payment Service",
+   "target": "Stripe API",
+   "relationship": "calls",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Payment Service charges customers by calling the Stripe API",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Payment Service",
+   "target": "Redis",
+   "relationship": "writes_to",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Payment Service stores each key in Redis for 24 hours",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Payment Service",
+   "target": "Payments Database",
+   "relationship": "writes_to",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Payment Service writes every completed transaction to the Payments Database",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Notification Service",
+   "target": "orders.events",
+   "relationship": "subscribes_to",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Notification Service subscribes to the Kafka topic orders.events",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Inventory Service",
+   "target": "orders.events",
+   "relationship": "subscribes_to",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Inventory Service also subscribes to orders.events",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Notification Service",
+   "target": "Twilio",
+   "relationship": "calls",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Notification Service sends SMS messages through an external provider called Twilio",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Inventory Service",
+   "target": "Inventory Database",
+   "relationship": "writes_to",
+   "doc": "shopflow-architecture.md",
+   "evidence": "The Inventory Service stores stock counts in the Inventory Database",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Auth Service",
+   "target": "Redis",
+   "relationship": "writes_to",
+   "doc": "shopflow-architecture.md",
+   "evidence": "by the Auth Service to cache validated tokens for 5 minutes",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "ShopDesk",
+   "target": "Payment Service",
+   "relationship": "calls",
+   "doc": "onboarding-notes.txt",
+   "evidence": "It talks to the Payment Service to start refunds",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "ShopDesk",
+   "target": "Order Service",
+   "relationship": "calls",
+   "doc": "onboarding-notes.txt",
+   "evidence": "it looks up customers' orders through the Order Service",
+   "inferred": false,
+   "rationale": ""
+  },
+  {
+   "source": "Web App",
+   "target": "Order Service",
+   "relationship": "depends_on",
+   "doc": "onboarding-notes.txt",
+   "evidence": "The Web App and Mobile App are built by the Storefront team. They only know the API Gateway address.",
+   "inferred": true,
+   "rationale": "Orders placed in the Web App are handled by the Order Service behind the gateway, so the app depends on it indirectly."
+  }
+ ]
+}

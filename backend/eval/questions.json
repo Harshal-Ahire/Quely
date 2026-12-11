@@ -1,0 +1,480 @@
+[
+ {
+  "id": "q01",
+  "type": "factual",
+  "question": "What does the Auth Service do?",
+  "must": [
+   [
+    "token",
+    "jwt"
+   ],
+   [
+    "permission",
+    "validat"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q02",
+  "type": "factual",
+  "question": "How long are idempotency keys kept, and where?",
+  "must": [
+   [
+    "24 hours"
+   ],
+   [
+    "redis"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q03",
+  "type": "factual",
+  "question": "Which database does the Payment Service write transactions to?",
+  "must": [
+   [
+    "payments database"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q04",
+  "type": "factual",
+  "question": "How many times does the Payment Service retry a timed-out Stripe charge?",
+  "must": [
+   [
+    "3",
+    "three"
+   ],
+   [
+    "backoff",
+    "2 seconds",
+    "retr"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q05",
+  "type": "factual",
+  "question": "Who is allowed to access the Payments Database?",
+  "must": [
+   [
+    "only"
+   ],
+   [
+    "payment service"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q06",
+  "type": "factual",
+  "question": "How long does the Auth Service cache validated tokens?",
+  "must": [
+   [
+    "5 minutes",
+    "five minutes"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q07",
+  "type": "factual",
+  "question": "What is the Kafka topic used for order events called?",
+  "must": [
+   [
+    "orders.events"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q08",
+  "type": "factual",
+  "question": "Which external provider sends the SMS messages?",
+  "must": [
+   [
+    "twilio"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q09",
+  "type": "factual",
+  "question": "What status does a new order start with?",
+  "must": [
+   [
+    "pending"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q10",
+  "type": "factual",
+  "question": "How often does the platform check each service's health endpoint?",
+  "must": [
+   [
+    "10 seconds"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q11",
+  "type": "factual",
+  "question": "At what Payment Service error rate is the on-call engineer alerted?",
+  "must": [
+   [
+    "2 percent",
+    "2%"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q12",
+  "type": "factual",
+  "question": "What response does the API gateway give if the Auth Service is down?",
+  "must": [
+   [
+    "503"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q13",
+  "type": "factual",
+  "question": "Does the Payment Service store card numbers?",
+  "must": [
+   [
+    "not",
+    "never",
+    "no"
+   ],
+   [
+    "stripe"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q14",
+  "type": "flow",
+  "question": "Walk me through what happens when a customer places an order.",
+  "must": [
+   [
+    "pending"
+   ],
+   [
+    "inventory"
+   ],
+   [
+    "payment"
+   ],
+   [
+    "confirmed"
+   ],
+   [
+    "orderCreated",
+    "kafka",
+    "orders.events"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q15",
+  "type": "flow",
+  "question": "What happens if the Inventory Service cannot reserve the items?",
+  "must": [
+   [
+    "cancel"
+   ],
+   [
+    "payment service"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q16",
+  "type": "flow",
+  "question": "How does a request travel from the Web App to the Order Service?",
+  "must": [
+   [
+    "api gateway"
+   ],
+   [
+    "auth service",
+    "jwt"
+   ],
+   [
+    "order service"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q17",
+  "type": "flow",
+  "question": "How does a customer get the confirmation email?",
+  "must": [
+   [
+    "order service",
+    "orderCreated"
+   ],
+   [
+    "kafka",
+    "orders.events"
+   ],
+   [
+    "notification service"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q18",
+  "type": "flow",
+  "question": "How does ShopFlow prevent a customer from being charged twice?",
+  "must": [
+   [
+    "idempotency"
+   ],
+   [
+    "redis"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q19",
+  "type": "flow",
+  "question": "How do support agents start a refund?",
+  "must": [
+   [
+    "shopdesk"
+   ],
+   [
+    "payment service"
+   ]
+  ],
+  "source": "payments-runbook.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q20",
+  "type": "impact",
+  "question": "What happens to orders if the Payment Service is down?",
+  "must": [
+   [
+    "pending"
+   ],
+   [
+    "5 minutes",
+    "every 5"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q21",
+  "type": "impact",
+  "question": "What happens if Kafka is unavailable?",
+  "must": [
+   [
+    "confirm"
+   ],
+   [
+    "email"
+   ],
+   [
+    "delay"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q22",
+  "type": "impact",
+  "question": "If the Notification Service goes down, are payments affected?",
+  "must": [
+   [
+    "not"
+   ],
+   [
+    "email",
+    "sms"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q23",
+  "type": "impact",
+  "question": "Which services are affected if the Auth Service fails?",
+  "must": [
+   [
+    "api gateway"
+   ],
+   [
+    "reject",
+    "503",
+    "cannot"
+   ]
+  ],
+  "source": "shopflow-architecture.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q24",
+  "type": "impact",
+  "question": "What should I check first when orders are stuck in PENDING?",
+  "must": [
+   [
+    "payment service"
+   ],
+   [
+    "redis",
+    "retr",
+    "5 minutes"
+   ]
+  ],
+  "source": "payments-runbook.md",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q25",
+  "type": "informal",
+  "question": "Which team builds the Web App and Mobile App?",
+  "must": [
+   [
+    "storefront"
+   ]
+  ],
+  "source": "onboarding-notes.txt",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q26",
+  "type": "informal",
+  "question": "If texts stop arriving, what should I check before debugging the Notification Service?",
+  "must": [
+   [
+    "twilio"
+   ]
+  ],
+  "source": "onboarding-notes.txt",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q27",
+  "type": "informal",
+  "question": "Which tool does customer care use to look up a customer's orders?",
+  "must": [
+   [
+    "shopdesk"
+   ],
+   [
+    "order service"
+   ]
+  ],
+  "source": "onboarding-notes.txt",
+  "abstain": false,
+  "forbid": []
+ },
+ {
+  "id": "q28",
+  "type": "negative",
+  "question": "Which service handles shipping and delivery tracking?",
+  "must": [],
+  "source": null,
+  "abstain": true,
+  "forbid": [
+   "shipping service",
+   "delivery service"
+  ]
+ },
+ {
+  "id": "q29",
+  "type": "negative",
+  "question": "What is the monthly cost of the Kubernetes cluster?",
+  "must": [],
+  "source": null,
+  "abstain": true,
+  "forbid": [
+   "$",
+   "usd"
+  ]
+ },
+ {
+  "id": "q30",
+  "type": "negative",
+  "question": "Which programming language is the Order Service written in?",
+  "must": [],
+  "source": null,
+  "abstain": true,
+  "forbid": [
+   "java",
+   "python",
+   "golang",
+   "node"
+  ]
+ }
+]

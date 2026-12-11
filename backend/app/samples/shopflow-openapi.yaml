@@ -1,0 +1,50 @@
+openapi: 3.0.3
+info:
+  title: ShopFlow Order API
+  version: 2.4.0
+  description: Public endpoints served through the API Gateway.
+servers:
+  - url: https://api.shopflow.example.com
+paths:
+  /v1/orders:
+    post:
+      summary: Place an order
+      description: Creates an order in PENDING status. The Order Service then reserves stock and charges the customer.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Repeat the same key to retry safely. The Payment Service will not charge twice.
+      responses:
+        "201":
+          description: Order created. Final status arrives as CONFIRMED or CANCELLED.
+        "401":
+          description: Token rejected by the Auth Service.
+        "409":
+          description: An item could not be reserved by the Inventory Service.
+  /v1/orders/{orderId}:
+    get:
+      summary: Get an order
+      description: Returns the order status from the Order Service.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The order with its items and status (PENDING, CONFIRMED, CANCELLED).
+  /v1/payments/{paymentId}:
+    get:
+      summary: Get a payment
+      description: Returns a payment recorded by the Payment Service. Statuses are SUCCEEDED and FAILED.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The payment record.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

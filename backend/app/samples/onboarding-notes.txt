@@ -1,0 +1,13 @@
+Welcome to the Platform team! Some notes from people who have been here a while.
+
+How things really fit together (not in the formal docs):
+- The Web App and Mobile App are built by the Storefront team. They only know the API Gateway address.
+- Whenever you place a test order in staging you will get an email within seconds. That email comes from the Notification Service, which hears about the order from Kafka.
+- ShopDesk is the support tool the customer care team uses. It talks to the Payment Service to start refunds, and it looks up customers' orders through the Order Service.
+- Search is not part of the core six services. The Catalog page is served from a cache that the Inventory Service refreshes whenever stock changes.
+- The Order Service team likes to say that everything about an order goes through them, so if you need an order status, ask them first.
+- Our SMS messages go out through Twilio, so if texts stop arriving, check Twilio status before you debug the Notification Service.
+
+Tips for your first week:
+- Join the payments on-call shadow rotation in week two.
+- Ask for read access to the dashboards; the Payment Service dashboard is the most useful one.
