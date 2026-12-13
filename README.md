@@ -1,31 +1,45 @@
+# Quely
 
-## What's new
+**An AI that reads your messy engineering docs and draws your architecture. It shows the source behind every answer.**
 
-- **Try with sample docs** loads a made-up shop (ShopFlow) in seconds, no upload or API call needed for the map.
-- **Streaming answers**, with a thin caret at the end of the text while it writes.
-- **Connectors**: GitHub, Notion, Confluence and public Google Drive links. Tokens are used for one request and never stored or logged. Google folders and private files need OAuth and are not supported.
-- **Share and export**: answers as Markdown or a link; maps as SVG, PNG, Mermaid, JSON or a link (links expire after 14 days).
-- **Map editing**: add, rename, retype and delete components and links. Deleted or renamed items stay that way when documents are re-processed.
-- **Inferred links**: relationships implied but not stated are drawn dashed, with the reason, and are never used for failure-impact analysis.
-- **More readable files**: scanned PDFs, diagrams and images (read with Gemini vision, up to `MAX_VISION_PAGES` per file), `.pptx`, `.xlsx`.
-- **Updates**: re-uploading a changed file creates a new version with a note of what changed; an identical file is skipped.
-- **Parallel processing** (`INGEST_WORKERS`), per-IP rate limits and a daily question cap.
-- **Monitoring**: JSON logs with request IDs, `/api/health`, `/api/stats`, optional Sentry (`SENTRY_DSN`).
+Upload architecture docs and API specs. Add runbooks and slides or scans. Quely turns them into an interactive map of your system. Then you can ask a question like *"What breaks if the Payment Service goes down?"* Every claim in the answer links to the exact document and line it came from. If the documents don't say Quely tells you so instead of guessing.
+
+**Live demo:** https://quely.onrender.com/
+Click **Try with sample docs** to see it work in seconds with no upload needed.
+
+## What it does
+
+- **Maps your system.** It finds services and APIs and databases and queues and external systems. It shows how they depend on each other. Every link carries a word for word quote from the source with its file and line.
+- **Answers with proof.** Vector search and full-text search and the graph all feed one structured answer. Citations are numbered and clickable. Answers stream in as they are written.
+- **Separates facts from guesses.** When the documents only imply a link it is drawn dashed and the reason is shown. These guesses are never used for failure impact analysis.
+- **Lets you correct the map.** You can add or rename or retype or delete components and links. Your corrections stay in place when documents are processed again.
+- **Reads real-world documents.** It handles PDFs and scans and Word and PowerPoint and Excel. It also reads Markdown and OpenAPI files and images and diagrams (using Gemini vision) and `.zip` archives.
+- **Tracks changes.** Uploading a changed file creates a new version with a note of what changed. An identical file is skipped.
+- **Connects to where your docs live.** Import from GitHub and Notion and Confluence or from public Google Drive links. Tokens are used for one request and never stored or logged.
+- **Shares and exports.** Answers can be a Markdown file or a link. Maps can be SVG or PNG or Mermaid or JSON or a link. Shared links expire after 14 days.
+
+## Trust
+
+- A relationship is kept only if its quote appears word for word in the document. Both components must also be named in that passage.
+- Every answer cites its sources. A question the documents can't answer gets a plain "not documented".
+- Sessions live in the browser's memory and workspaces are purged after six hours.
+- Per-IP rate limits and a daily question cap protect the shared model quota.
 
 ## Accuracy
 
-```bash
-cd backend
-python -m eval.run_eval      # needs DATABASE_URL and GEMINI_API_KEY
-```
+A fixed set of 30 questions with known answers runs against the sample documents. They cover facts and flows and failure impact and informal notes. Some questions have no answer in the documents on purpose. An answer passes only if it contains the expected facts and cites the right document. For the questions with no answer it passes only when Quely says so. Scoring is plain keyword matching so no model grades itself.
 
-Runs 30 questions with known answers against the sample documents and writes `eval/results.json`. The Accuracy page shows that file, or "Not run yet". Commit the file after a run to publish the score.
+The **Accuracy** page shows the latest run or "Not run yet". No score is shown until a real run produces one.
 
-## Tests
+## Built with
 
-```bash
-cd backend && pip install -r requirements-dev.txt && python -m pytest tests
-cd frontend && npm test
-```
+- **Backend:** Python and FastAPI and PostgreSQL with pgvector. Documents are processed in parallel.
+- **AI:** Gemini for generation and embeddings and vision. Structured output is validated in code.
+- **Frontend:** React and Vite and Tailwind CSS.
+- **Quality:** Automated tests and CI on every push. Structured JSON logs with request IDs. Health and stats endpoints and optional Sentry.
 
-`tests/test_api.py` needs Postgres with pgvector (`DATABASE_URL`); CI provides one.
+## Limits
+
+- Quely maps the parts of a system that the documents describe. It does not read source code or draw file-to-file diagrams.
+- There are no user accounts yet. Each browser session is its own workspace.
+- Google Drive folders and private files are not supported because they need Google sign-in.
