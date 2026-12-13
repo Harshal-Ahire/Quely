@@ -4,7 +4,7 @@
 
 Upload architecture docs and API specs. Add runbooks and slides or scans. Quely turns them into an interactive map of your system. Then you can ask a question like *"What breaks if the Payment Service goes down?"* Every claim in the answer links to the exact document and line it came from. If the documents don't say Quely tells you so instead of guessing.
 
-**Live demo:** https://quely.onrender.com/
+**Live demo:** <https://quely.onrender.com/>
 Click **Try with sample docs** to see it work in seconds with no upload needed.
 
 ## What it does
