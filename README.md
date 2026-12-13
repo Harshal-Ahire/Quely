@@ -31,12 +31,21 @@ A fixed set of 30 questions with known answers runs against the sample documents
 
 The **Accuracy** page shows the latest run or "Not run yet". No score is shown until a real run produces one.
 
-## Built with
-
-- **Backend:** Python and FastAPI and PostgreSQL with pgvector. Documents are processed in parallel.
-- **AI:** Gemini for generation and embeddings and vision. Structured output is validated in code.
-- **Frontend:** React and Vite and Tailwind CSS.
-- **Quality:** Automated tests and CI on every push. Structured JSON logs with request IDs. Health and stats endpoints and optional Sentry.
+## Tech stack
+ 
+| Layer | Technology |
+|---|---|
+| Backend | Python and FastAPI |
+| Database | PostgreSQL (Neon) with pgvector for vectors and tsvector for full-text search |
+| Retrieval | Hybrid search that fuses vector and keyword and graph results with reciprocal rank fusion |
+| AI | Gemini for answers and embeddings and vision through the google-genai SDK |
+| Validation | Pydantic schemas and verbatim evidence checks on all model output |
+| Document reading | PDF and Word and PowerPoint and Excel and HTML and image readers |
+| Streaming | Server-sent events with partial JSON parsing |
+| Frontend | React and Vite and Tailwind CSS |
+| Testing | pytest and Node test runner and GitHub Actions CI with a pgvector service |
+| Observability | JSON logs with request IDs and health and stats endpoints and optional Sentry |
+| Hosting | Render and Neon |
 
 ## Limits
 
